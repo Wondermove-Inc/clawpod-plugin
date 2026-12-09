@@ -1,8 +1,8 @@
 {
   "name": "clawpod",
   "displayName": "ClawPod",
-  "version": "0.1.1",
-  "description": "ClawPod MCP connector with two skills: edit a ClawPod Agent's instruction files, and design and build a team of agents (an agent organization) for a team lead's recurring work.",
+  "version": "0.1.2",
+  "description": "Connects Claude Code to ClawPod. Contains the ClawPod MCP server, a skill that changes the instruction files of an agent, and a skill that makes an agent organization.",
   "author": {
     "name": "ClawPod"
   },
@@ -16,7 +16,7 @@
     "mcp_url": {
       "type": "string",
       "title": "ClawPod MCP URL",
-      "description": "The public URL of the ClawPod MCP gateway, ending in its MCP path. The default is ClawPod production. Sign in afterwards with /mcp.",
+      "description": "The URL of the ClawPod MCP server. Keep the default value.",
       "required": true,
       "default": "https://console.clawpod.cloud/mcp"
     }

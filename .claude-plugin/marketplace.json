@@ -1,6 +1,6 @@
 {
   "name": "clawpod",
-  "description": "Local marketplace that holds the ClawPod plugin.",
+  "description": "Contains the ClawPod plugin.",
   "owner": {
     "name": "ClawPod"
   },
@@ -8,7 +8,7 @@
     {
       "name": "clawpod",
       "source": "./",
-      "description": "ClawPod MCP connector with the agent files and agent organization skills."
+      "description": "Connects Claude Code to ClawPod. Contains the ClawPod MCP server, a skill that changes the instruction files of an agent, and a skill that makes an agent organization."
     }
   ]
 }
