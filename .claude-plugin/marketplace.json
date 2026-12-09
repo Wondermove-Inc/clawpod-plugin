@@ -1,0 +1,14 @@
+{
+  "name": "clawpod",
+  "description": "Local marketplace that holds the ClawPod plugin.",
+  "owner": {
+    "name": "ClawPod"
+  },
+  "plugins": [
+    {
+      "name": "clawpod",
+      "source": "./",
+      "description": "ClawPod MCP connector with the agent files and agent organization skills."
+    }
+  ]
+}

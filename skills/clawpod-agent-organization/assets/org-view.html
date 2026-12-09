@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-rvaikvtGkPNoNdbGtxfFzXxTimqnbV4rmrVSirEL4Xc='; script-src 'sha256-AR7bFyQQ4InkgWb8Ekoxccv2iewU4NYTFjbbJci/HOo='">
+<title>Organization</title>
+<!--
+  For the runner (clawpod-agent-organization), not for the lead:
+  - Build this page with `node scripts/org-data.mjs view <data.json> <out.html>`. It refuses data the checker rejects, so
+    the lead never sees a warning, and it writes the JSON so that no text in it can end the data block.
+  - Change nothing else. The CSP allows only this file's own style and script, by hash; an edited style or script stops working.
+  - If you cannot run scripts: check the data by hand against every rule in RULES in scripts/org-data.mjs, then replace only
+    the JSON in the application/json script element named org-data, and inside it write every "<" as \u003c, ">" as \u003e
+    and "&" as \u0026.
+  - Size: render each agent's files before showing a draft. If a file is over 20,000 characters (60,000 for SOUL.md and
+    WORKFLOW.md), shorten it first, because the runtime cuts the middle of a longer file. The page says nothing about size.
+-->
+<style>
+:root{--bg:#f6f6f3;--surface:#fff;--text:#1c1c1e;--muted:#66666d;--line:#e2e2dc;--accent:#3451c7;--accent-soft:#e9edfc;--ask:#9a4a08;--ask-soft:#fdf0e1;--ok:#26703a;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#131315;--surface:#1c1c1f;--text:#ececef;--muted:#a3a3ab;--line:#2f2f35;--accent:#93a8ff;--accent-soft:#222944;--ask:#f2aa62;--ask-soft:#3a2915;--ok:#83d394;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic","Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:anywhere}
+.wrap{max-width:920px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:24px;line-height:1.3;margin:0 0 6px;letter-spacing:-.01em}
+h2{font-size:16px;margin:0 0 10px}
+.purpose{margin:0 0 12px;color:var(--muted)}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin:0}
+.chip{font-size:13px;padding:2px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--muted)}
+.chip.status{background:var(--accent-soft);border-color:transparent;color:var(--accent);font-weight:600}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:24px 0 16px;border-bottom:1px solid var(--line)}
+[role=tablist]{display:flex;gap:4px}
+[role=tab]{font:inherit;font-weight:600;background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);padding:8px 10px;cursor:pointer}
+[role=tab][aria-selected=true]{color:var(--text);border-color:var(--accent)}
+[role=tab]:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.toggle{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);padding-bottom:8px;cursor:pointer}
+ul{list-style:none;margin:0;padding:0}
+.branch{margin-left:14px;padding-left:16px;border-left:1px solid var(--line)}
+@media (max-width:480px){.branch{margin-left:8px;padding-left:10px}}
+.tree li{margin:10px 0}
+.tree .more li{margin:2px 0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;max-width:560px}
+.card summary{list-style:none;cursor:pointer;padding:12px 14px}
+.card summary::-webkit-details-marker{display:none}
+.card[open] summary{border-bottom:1px solid var(--line)}
+.who{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.name{font-weight:700;font-size:16px}
+.title{color:var(--muted);font-size:14px}
+.tag{white-space:nowrap;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.tag.ask{background:var(--ask-soft);color:var(--ask)}
+.line{margin:4px 0 0}
+.small{font-size:13px;color:var(--muted);margin:4px 0 0}
+.more{padding:4px 14px 14px}
+.more h3{font-size:13px;color:var(--muted);margin:12px 0 4px;font-weight:600}
+.more li{padding-left:14px;position:relative;margin:2px 0}
+.more li::before{content:"";position:absolute;left:2px;top:.7em;width:5px;height:5px;border-radius:50%;background:var(--line)}
+.person{padding:12px 14px}
+.flow{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.flow ol{margin:0;padding:0;list-style:none;counter-reset:s}
+.flow li{counter-increment:s;padding:8px 0 8px 30px;position:relative;border-top:1px solid var(--line)}
+.flow li:first-child{border-top:0}
+.flow li::before{content:counter(s);position:absolute;left:0;top:8px;width:20px;height:20px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:700;text-align:center;line-height:20px}
+.arrow{color:var(--muted);margin:0 4px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.col{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}
+.col li{padding:8px 0;border-top:1px solid var(--line)}
+.col li:first-child{border-top:0}
+.done{color:var(--ok)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1 id="org-name"></h1>
+<p class="purpose" id="org-purpose"></p>
+<p class="meta"><span class="chip" id="agent-count"></span><span class="chip status" id="status"></span></p>
+</header>
+<div class="bar"><div role="tablist" id="tabs"></div><label class="toggle"><input type="checkbox" id="english"><span id="english-label"></span></label></div>
+<main>
+<section role="tabpanel" id="panel-0"></section>
+<section role="tabpanel" id="panel-1" hidden></section>
+<section role="tabpanel" id="panel-2" hidden></section>
+</main>
+</div>
+<script type="application/json" id="org-data">{"locale":"ko","status":"draft","organization":{"name":"주간 마케팅 리포트 팀","purpose":{"shown":"매주 금요일 오전까지 마케팅 성과 리포트를 만든다","en":"Deliver the weekly marketing performance report by Friday morning"}},"lead":{"name":"이서연","address":"서연 님","language":"Korean","timezone":"Asia/Seoul","hours":"평일 9:00-18:00"},"people":[{"name":"박지훈","role":"디자이너"}],"agents":[{"id":"nora","name":"Nora","gender":"female","title":{"shown":"리포트 리드","en":"Report lead"},"summary":{"shown":"할 일을 나누고 리포트를 마무리해요","en":"Splits the work and finishes the report"},"leader":true,"reportsTo":"lead","does":[{"shown":"주간 일정 짜기","en":"Plan the week's work"},{"shown":"초안을 합쳐 리포트 완성","en":"Merge the drafts into the final report"}],"never":[{"shown":"검토 없이 외부에 공유","en":"Share anything outside the team before review"}],"asksLeadBefore":[{"shown":"리포트 범위 바꾸기","en":"Changing the report's scope"}],"model":{"main":"anthropic/claude-sonnet-5-5","sub":"anthropic/claude-haiku-5-5","fallback":"openai/gpt-6.2","heartbeat":"anthropic/claude-sonnet-5-5","costTier":"medium"},"keyStatus":"ok","skills":[]},{"id":"leo","name":"Leo","gender":"male","title":{"shown":"데이터 정리 담당","en":"Data analyst"},"summary":{"shown":"채널별 숫자를 모아 표로 정리해요","en":"Collects channel numbers into tables"},"leader":false,"reportsTo":"nora","does":[{"shown":"채널별 성과 표 만들기","en":"Build the per-channel performance tables"}],"never":[{"shown":"원본 데이터 수정","en":"Edit the source data"}],"asksLeadBefore":[],"model":{"main":"anthropic/claude-haiku-5-5","sub":"anthropic/claude-haiku-5-5","fallback":"openai/gpt-6.2","heartbeat":"anthropic/claude-haiku-5-5","costTier":"low"},"keyStatus":"ok","skills":[]},{"id":"ivy","name":"Ivy","gender":"female","title":{"shown":"검토 담당","en":"Reviewer"},"summary":{"shown":"숫자와 문장을 확인해요","en":"Checks the numbers and the wording"},"leader":false,"reportsTo":"nora","does":[{"shown":"초안의 숫자와 문장 검토","en":"Review the numbers and wording of each draft"}],"never":[{"shown":"직접 리포트 고쳐 쓰기","en":"Rewrite the report herself"}],"asksLeadBefore":[],"model":{"main":"anthropic/claude-sonnet-5-5","sub":"anthropic/claude-haiku-5-5","fallback":"openai/gpt-6.2","heartbeat":"anthropic/claude-sonnet-5-5","costTier":"medium"},"keyStatus":"unknown","skills":[]}],"rooms":[{"id":"weekly-report","name":"주간 리포트","members":["nora","leo","ivy"],"purpose":{"shown":"한 주의 리포트 작업을 함께 진행","en":"Work on the week's report together"}}],"flows":[{"title":{"shown":"주간 리포트","en":"Weekly report"},"steps":[{"by":"lead","does":{"shown":"이번 주 강조점 알려 주기","en":"Share this week's focus"},"to":"nora","gives":{"shown":"강조점","en":"The focus"},"asksLead":false},{"by":"nora","does":{"shown":"표 작업 맡기기","en":"Ask for the tables"},"to":"leo","gives":{"shown":"작업 요청","en":"A task"},"asksLead":false},{"by":"leo","does":{"shown":"표 넘기기","en":"Hand over the tables"},"to":"ivy","gives":{"shown":"성과 표","en":"Performance tables"},"asksLead":false},{"by":"ivy","does":{"shown":"검토 결과 넘기기","en":"Hand over the review"},"to":"nora","gives":{"shown":"검토 메모","en":"Review notes"},"asksLead":false},{"by":"nora","does":{"shown":"완성본 보내기","en":"Send the final report"},"to":"lead","gives":{"shown":"주간 리포트","en":"The weekly report"},"asksLead":false}]}],"reports":[{"subject":{"shown":"주간 리포트","en":"Weekly report"},"when":{"shown":"매주 금요일 오전 10시","en":"Every Friday at 10:00"},"to":"lead","where":{"shown":"Nora와의 1:1 방","en":"Nora's 1:1 room"}}],"todos":[{"owner":"lead","text":"Ivy가 쓸 AI 키가 있는지 확인","where":"포털 AI 키 관리"},{"owner":"leader","text":"첫 주 일정 공유","where":"주간 리포트 방"}],"sources":[{"label":"팀장과의 대화","from":"conversation"}]}</script>
+<script>
+const LABELS = {
+  ko: {
+    tabs: ['조직도', '일하는 방법', '할 일'],
+    english: '에이전트 파일에 들어갈 영어로 보기',
+    agents: n => `에이전트 ${n}명`,
+    status: { draft: '초안', approved: '승인됨', built: '만들어짐' },
+    lead: '팀장', chief: '리더', person: '사람',
+    model: (name, cost) => `모델: ${name} (비용 ${cost})`,
+    cost: { low: '낮음', medium: '보통', high: '높음' },
+    does: '할 수 있는 일', never: '하지 않는 일', ask: '이럴 땐 팀장에게 물어요', rooms: '방', direct: '1:1',
+    key: { ok: 'AI 키 준비됨', missing: 'AI 키가 필요해요', unknown: 'AI 키는 확인 전이에요' },
+    setup: { done: '첫 준비 끝남', pending: '첫 준비 진행 중' },
+    approve: '팀장 확인', gives: '넘기는 것', none: '없음', where: '어디서',
+    columns: { lead: '팀장 할 일', leader: '리더 할 일', done: '끝남' },
+  },
+  en: {
+    tabs: ['Org chart', 'How we work', 'To do'],
+    english: 'Show the English that goes into the agent files',
+    agents: n => `${n} agent${n === 1 ? '' : 's'}`,
+    status: { draft: 'Draft', approved: 'Approved', built: 'Created' },
+    lead: 'Team lead', chief: 'Lead agent', person: 'Person',
+    model: (name, cost) => `Model: ${name} (cost ${cost})`,
+    cost: { low: 'low', medium: 'medium', high: 'high' },
+    does: 'Can do', never: 'Never does', ask: 'Asks the team lead before', rooms: 'Rooms', direct: '1:1',
+    key: { ok: 'AI key ready', missing: 'Needs an AI key', unknown: 'AI key not checked yet' },
+    setup: { done: 'First setup done', pending: 'First setup in progress' },
+    approve: 'Team lead approves', gives: 'Hands over', none: 'None', where: 'Where',
+    columns: { lead: 'Team lead', leader: 'Lead agent', done: 'Done' },
+  },
+};
+const D = JSON.parse(document.getElementById('org-data').textContent);
+const L = LABELS[String(D.locale).toLowerCase().startsWith('ko') ? 'ko' : 'en'];
+document.documentElement.lang = L === LABELS.ko ? 'ko' : 'en';
+let english = false;
+const t = text => (english ? text.en : text.shown);
+const el = (tag, cls, ...kids) => {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  for (const kid of kids.flat()) if (kid !== null && kid !== undefined && kid !== false) node.append(kid instanceof Node ? kid : String(kid));
+  return node;
+};
+const agent = id => D.agents.find(a => a.id === id);
+const who = ref => (ref === 'lead' ? `${D.lead.name} (${L.lead})` : agent(ref)?.name ?? ref);
+/** Same rule as scripts/org-data.mjs: an agent's group rooms, then its 1:1 room with the lead. */
+const roomsOf = a => [...D.rooms.filter(r => r.members.includes(a.id)).map(r => r.name), `${L.direct} · ${D.lead.name}`];
+/** Same rule as the files: asksLeadBefore, then the flow steps this agent takes that the lead approves. */
+const gates = a => [...a.asksLeadBefore.map(t), ...D.flows.flatMap(f => f.steps.filter(s => s.by === a.id && s.asksLead).map(s => t(s.does)))];
+const list = (title, items) => [el('h3', '', title), el('ul', '', items.length ? items.map(i => el('li', '', i)) : el('li', '', L.none))];
+
+function card(a) {
+  const extra = [L.key[a.keyStatus]];
+  if (D.status === 'built') extra.push(L.setup[a.setup === 'done' ? 'done' : 'pending']);
+  return el('details', 'card',
+    el('summary', '',
+      el('div', 'who', el('span', 'name', a.name), el('span', 'title', t(a.title)), a.leader ? el('span', 'tag', L.chief) : null),
+      el('p', 'line', t(a.summary)),
+      el('p', 'small', L.model(a.model.main, L.cost[a.model.costTier]))),
+    el('div', 'more', list(L.does, a.does.map(t)), list(L.never, a.never.map(t)), list(L.ask, gates(a)), list(L.rooms, roomsOf(a)), el('p', 'small', extra.join(' · '))));
+}
+function chart() {
+  const seen = new Set();
+  const below = ref => D.agents.filter(a => a.reportsTo === ref && !seen.has(a.id)).map(a => { seen.add(a.id); return a; });
+  const branch = a => { const kids = below(a.id).map(branch); return el('li', '', card(a), kids.length ? el('ul', 'branch', kids) : null); };
+  const top = below('lead').map(branch);
+  const lead = el('div', 'card person', el('div', 'who', el('span', 'name', D.lead.name), el('span', 'title', L.lead), el('span', 'tag', L.person)));
+  return el('ul', 'tree', el('li', '', lead, top.length ? el('ul', 'branch', top) : null));
+}
+function flows() {
+  return D.flows.map(f => el('div', 'flow', el('h2', '', t(f.title)), el('ol', '', f.steps.map(s => el('li', '',
+    el('div', '', el('strong', '', who(s.by)), el('span', 'arrow', '→'), t(s.does), el('span', 'arrow', '→'), el('strong', '', who(s.to)), s.asksLead ? [' ', el('span', 'tag ask', L.approve)] : null),
+    el('p', 'small', `${L.gives}: ${t(s.gives)}`))))));
+}
+function todos() {
+  return el('div', 'cols', ['lead', 'leader', 'done'].map(owner => el('div', 'col',
+    el('h2', owner === 'done' ? 'done' : '', L.columns[owner]),
+    el('ul', '', (items => (items.length ? items : [null]))(D.todos.filter(i => i.owner === owner)).map(i => (i
+      ? el('li', '', el('div', '', i.text), el('p', 'small', `${L.where}: ${i.where}`))
+      : el('li', 'small', L.none)))))));
+}
+
+const PANELS = [chart, flows, todos];
+function render() {
+  document.title = D.organization.name;
+  document.getElementById('org-name').textContent = D.organization.name;
+  document.getElementById('org-purpose').textContent = t(D.organization.purpose);
+  document.getElementById('agent-count').textContent = L.agents(D.agents.length);
+  document.getElementById('status').textContent = L.status[D.status];
+  PANELS.forEach((make, i) => document.getElementById(`panel-${i}`).replaceChildren(...[make()].flat()));
+}
+const tabs = L.tabs.map((label, i) => {
+  const tab = el('button', '', label);
+  Object.assign(tab, { type: 'button', id: `tab-${i}` });
+  tab.setAttribute('role', 'tab');
+  tab.setAttribute('aria-controls', `panel-${i}`);
+  document.getElementById(`panel-${i}`).setAttribute('aria-labelledby', `tab-${i}`);
+  tab.addEventListener('click', () => select(i));
+  tab.addEventListener('keydown', e => { const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (step) { select((i + step + tabs.length) % tabs.length); tabs[(i + step + tabs.length) % tabs.length].focus(); } });
+  return tab;
+});
+function select(i) {
+  tabs.forEach((tab, j) => { tab.setAttribute('aria-selected', String(i === j)); tab.tabIndex = i === j ? 0 : -1; document.getElementById(`panel-${j}`).hidden = i !== j; });
+}
+document.getElementById('tabs').append(...tabs);
+document.getElementById('english-label').textContent = L.english;
+document.getElementById('english').addEventListener('change', e => { english = e.target.checked; render(); });
+select(0);
+render();
+</script>
+</body>
+</html>
