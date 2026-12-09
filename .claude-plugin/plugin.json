@@ -1,7 +1,7 @@
 {
   "name": "clawpod",
   "displayName": "ClawPod",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "ClawPod MCP connector with two skills: edit a ClawPod Agent's instruction files, and design and build a team of agents (an agent organization) for a team lead's recurring work.",
   "author": {
     "name": "ClawPod"
@@ -16,9 +16,9 @@
     "mcp_url": {
       "type": "string",
       "title": "ClawPod MCP URL",
-      "description": "The public URL of the ClawPod MCP gateway, ending in its MCP path. Keep the default for clawpod.wondermove.local. Sign in afterwards with /mcp.",
+      "description": "The public URL of the ClawPod MCP gateway, ending in its MCP path. The default is ClawPod production. Sign in afterwards with /mcp.",
       "required": true,
-      "default": "https://clawpod.wondermove.local/mcp"
+      "default": "https://console.clawpod.cloud/mcp"
     }
   }
 }

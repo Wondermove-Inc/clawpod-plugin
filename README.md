@@ -19,7 +19,7 @@ Claude Code 안에서 실행한다.
 
 설치하지 않고 한 번만 시험하려면 레포를 받아 `claude --plugin-dir <받은 폴더>`로 실행한다.
 
-1. 켤 때 **ClawPod MCP URL**을 묻는다. 기본값은 `https://clawpod.wondermove.local/mcp`이다. 다른 서버를 쓰면 그 서버의 `MCP_PUBLIC_URL`과 같은 값을 넣는다. 나중에 `/config`에서 바꿀 수 있다.
+1. 켤 때 **ClawPod MCP URL**을 묻는다. 기본값은 프로덕션 `https://console.clawpod.cloud/mcp`이다. 다른 서버(stg 등)를 쓰면 그 서버의 `MCP_PUBLIC_URL`과 같은 값을 넣는다. 나중에 `/config`에서 바꿀 수 있다.
 2. `/mcp`에서 `clawpod`를 골라 로그인한다. 로그인(OAuth)과 토큰 발급은 ClawPod 서버가 맡는다.
 3. 이미 ClawPod MCP를 따로 등록해 두었다면 tool이 두 벌로 보이니 하나는 끈다.
 
